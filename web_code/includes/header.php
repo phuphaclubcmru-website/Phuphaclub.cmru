@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../config/database.php';
 
 $isLoggedIn         = isLoggedIn();
+$isIosDevice        = preg_match('/iPhone|iPad|iPod/i', $_SERVER['HTTP_USER_AGENT'] ?? '') === 1;
 $userRole           = getCurrentUserRole();
 $userName           = $_SESSION['name'] ?? '';
 $committeePosition  = $_SESSION['committee_position'] ?? null;
@@ -67,7 +68,7 @@ function committeeCanSee($menuName, $positionKey, $role) {
 }
 ?>
 <!DOCTYPE html>
-<html lang="th">
+<html lang="th"<?= $isIosDevice ? ' class="ios-device"' : '' ?>>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -75,12 +76,12 @@ function committeeCanSee($menuName, $positionKey, $role) {
     <meta name="csrf-token" content="<?= htmlspecialchars(generateCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
     <title>ชมรมเพื่อนภูผา มหาวิทยาลัยราชภัฏเชียงใหม่</title>
 
-    <!-- iOS / PWA Fullscreen App Support (ซ่อนแถบ URL และแสดงไอคอนโลโก้ชมรมบน iPhone) -->
+    <!-- iOS / PWA support -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="ชมรมเพื่อนภูผา">
-    <link rel="apple-touch-icon" href="assets/images/logo.png">
-    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="/assets/pwa/icon-180.png">
+    <link rel="manifest" href="/manifest.json?v=7">
     <meta name="theme-color" content="#2E7D32">
 
     <link rel="icon" href="assets/icon/favicon.ico" type="image/x-icon">
@@ -89,6 +90,44 @@ function committeeCanSee($menuName, $positionKey, $role) {
     <link rel="stylesheet" href="assets/css/variables.css?v=<?= time() ?>">
     <link rel="stylesheet" href="assets/css/layout.css?v=<?= time() ?>">
     <link rel="stylesheet" href="assets/css/components.css?v=<?= time() ?>">
+    <script>
+    (function () {
+        var standalone = window.navigator.standalone === true;
+        try { standalone = standalone || window.matchMedia('(display-mode: standalone)').matches; } catch (e) {}
+        if (standalone) document.documentElement.classList.add('ios-pwa', 'installed-pwa');
+    })();
+    </script>
+    <style>
+        html.installed-pwa .mobile-app-download { display: none !important; }
+        .mobile-sidebar-logout { display: none !important; }
+        @media (max-width: 768px) {
+            .mobile-sidebar-logout {
+                display: flex !important;
+                align-items: center;
+                justify-content: center;
+                gap: 9px;
+                width: 100%;
+                margin-top: 10px;
+                padding: 13px 16px;
+                border: 1px solid #e7b7b3;
+                border-radius: 10px;
+                background: #fff;
+                color: #b42318;
+                font-size: 16px;
+                font-weight: 700;
+                text-decoration: none;
+            }
+        }
+    </style>
+    <script>
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+            navigator.serviceWorker.register('/service-worker.js', { scope: '/' }).catch(function (error) {
+                console.error('PWA service worker registration failed:', error);
+            });
+        });
+    }
+    </script>
 <?php
 $currentScript = basename($_SERVER['SCRIPT_NAME'] ?? '');
 $isAllowedHoverPage = in_array($currentScript, [
@@ -141,7 +180,7 @@ $bodyHoverClass = $isAllowedHoverPage ? 'allow-btn-hover' : 'no-btn-hover';
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
 <aside class="sidebar" id="sidebar">
-    <div class="sidebar-header hide-on-desktop" style="text-align:right;">
+    <div class="sidebar-header hide-on-desktop" style="display:flex;align-items:center;justify-content:space-between;text-align:right;">
         <button class="btn-icon hide-on-desktop" id="sidebarClose" aria-label="ปิดเมนู" style="color:var(--text-muted);">
             <i class="fa-solid fa-xmark"></i>
         </button>
@@ -263,7 +302,13 @@ $bodyHoverClass = $isAllowedHoverPage ? 'allow-btn-hover' : 'no-btn-hover';
         </ul>
     </nav>
 
-    <div class="sidebar-footer">
+        <div class="sidebar-footer">
+        <div class="mobile-app-download hide-on-desktop" style="margin:0 0 10px;">
+            <a href="download_app.php" class="btn btn-primary btn-block" style="font-size:14px;padding:12px 14px;display:flex;align-items:center;justify-content:center;gap:8px;">
+                <i class="fa-solid fa-download" aria-hidden="true"></i>
+                ดาวน์โหลดแอป
+            </a>
+        </div>
         <?php if ($isLoggedIn): ?>
             <!-- ข้อมูลโปรไฟล์ แสดงเฉพาะหน้าจอคอมพิวเตอร์ (หน้าจอมือถือมีปุ่มโปรไฟล์ที่มุมขวาบนแล้ว) -->
             <div class="user-profile-menu-container hide-on-mobile" style="position:relative;text-align:left;">
@@ -322,13 +367,6 @@ $bodyHoverClass = $isAllowedHoverPage ? 'allow-btn-hover' : 'no-btn-hover';
                 </div>
             </div>
 
-            <!-- ปุ่มดาวน์โหลดแอพ แสดงเฉพาะหน้าจอมือถือ แทนที่โปรไฟล์ (ดาวน์โหลดไฟล์ APK ตรงจากเซิร์ฟเวอร์) -->
-            <div class="hide-on-desktop app-download-btn-wrapper">
-                <a href="download_app.php" class="btn btn-primary btn-block" style="font-size:14px;padding:10px 14px;">
-                    <i class="fa-solid fa-download"></i> ดาวน์โหลดแอพ
-                </a>
-            </div>
-
             <script>
             document.addEventListener('DOMContentLoaded', function() {
                 var profileButton = document.getElementById('userProfileBtn');
@@ -354,16 +392,21 @@ $bodyHoverClass = $isAllowedHoverPage ? 'allow-btn-hover' : 'no-btn-hover';
                     });
                 }
 
-                // หากเปิดในแอพพลิเคชันมือถืออยู่แล้ว ให้ซ่อนปุ่มดาวน์โหลดแอพ
-                if (typeof AndroidApp !== 'undefined') {
-                    var appWrappers = document.querySelectorAll('.app-download-btn-wrapper');
-                    appWrappers.forEach(function(el) { el.style.display = 'none'; });
-                }
             });
             </script>
             <style>.popup-item:hover { background: #f5f5f5; }</style>
 
+            <a href="logout.php" class="mobile-sidebar-logout hide-on-desktop" aria-label="ออกจากระบบ">
+                <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
+                ออกจากระบบ
+            </a>
+
         <?php else: ?>
+            <div class="hide-on-desktop mobile-guest-auth" style="display:flex;flex-direction:column;gap:10px;margin-bottom:12px;">
+                <a href="login.php" class="btn btn-primary btn-block" style="font-size:14px;padding:10px 14px;">เข้าสู่ระบบ</a>
+                <a href="register.php" class="btn btn-block" style="font-size:14px;padding:10px 14px;border:1px solid var(--color-primary);color:var(--color-primary);background:#fff;">สมัครสมาชิก</a>
+            </div>
+
             <div class="hide-on-mobile">
                 <a href="login.php" class="btn btn-primary btn-block" style="font-size:13px;">เข้าสู่ระบบ</a>
                 <div class="text-center mt-2">
@@ -371,12 +414,6 @@ $bodyHoverClass = $isAllowedHoverPage ? 'allow-btn-hover' : 'no-btn-hover';
                 </div>
             </div>
 
-            <!-- ปุ่มดาวน์โหลดแอพ แสดงเฉพาะหน้าจอมือถือ (ดาวน์โหลดไฟล์ APK ตรงจากเซิร์ฟเวอร์) -->
-            <div class="hide-on-desktop app-download-btn-wrapper">
-                <a href="download_app.php" class="btn btn-primary btn-block" style="font-size:14px;padding:10px 14px;">
-                    <i class="fa-solid fa-download"></i> ดาวน์โหลดแอพ
-                </a>
-            </div>
         <?php endif; ?>
     </div>
 
@@ -393,3 +430,5 @@ $bodyHoverClass = $isAllowedHoverPage ? 'allow-btn-hover' : 'no-btn-hover';
     </div>
     <?php unset($_SESSION['alert']); ?>
 <?php endif; ?>
+
+
