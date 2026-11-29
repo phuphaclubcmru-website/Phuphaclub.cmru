@@ -390,7 +390,7 @@ include 'includes/header.php';
                                                 class="btn btn-surface border-light text-sm btn-toggle-vehicles"
                                                 data-target="vehicles-<?= $activityItem['activity_id'] ?>"
                                                 style="color: #000; box-shadow: none !important; transform: none !important;">
-                                            เปลี่ยนเลือกรถคันอื่น
+                                            รถที่จัดให้
                                         </button>
                                     <?php endif; ?>
                                 </div>
@@ -404,10 +404,10 @@ include 'includes/header.php';
 
                                     <?php if ($hasAvailableVehicles): ?>
                                         <button type="button"
-                                                class="btn btn-primary text-sm btn-toggle-vehicles"
+                                                class="btn btn-surface border-light text-sm btn-toggle-vehicles"
                                                 data-target="vehicles-<?= $activityItem['activity_id'] ?>"
-                                                style="box-shadow: none !important; transform: none !important;">
-                                            เลือกรถที่คณะกรรมการจัดหาให้
+                                                style="color: #000; box-shadow: none !important; transform: none !important;">
+                                            รถที่จัดให้
                                         </button>
                                     <?php endif; ?>
                                 </div>
@@ -426,10 +426,10 @@ include 'includes/header.php';
 
                                     <?php if ($hasAvailableVehicles): ?>
                                         <button type="button"
-                                                class="btn btn-primary text-sm btn-toggle-vehicles"
+                                                class="btn btn-surface border-light text-sm btn-toggle-vehicles"
                                                 data-target="vehicles-<?= $activityItem['activity_id'] ?>"
-                                                style="box-shadow: none !important; transform: none !important;">
-                                            เลือกรถที่คณะกรรมการจัดหาให้
+                                                style="color: #000; box-shadow: none !important; transform: none !important;">
+                                            รถที่จัดให้
                                         </button>
                                     <?php endif; ?>
                                 </div>
@@ -557,8 +557,9 @@ include 'includes/header.php';
                     background: #ffffff;
                     border: 2px dashed #94a3b8;
                     border-radius: 16px;
-                    width: 200px;
-                    height: 200px;
+                    width: 204px;
+                    max-width: 100%;
+                    aspect-ratio: 1;
                     padding: 20px;
                     display: flex;
                     justify-content: center;
@@ -569,8 +570,9 @@ include 'includes/header.php';
                     overflow: hidden;
                 }
                 #modalQrCanvasContainer {
-                    width: 160px !important;
-                    height: 160px !important;
+                    width: 100% !important;
+                    height: auto !important;
+                    aspect-ratio: 1;
                     display: flex !important;
                     justify-content: center !important;
                     align-items: center !important;
@@ -579,13 +581,14 @@ include 'includes/header.php';
                 }
                 #modalQrCanvasContainer canvas,
                 #modalQrCanvasContainer img {
-                    width: 160px !important;
-                    height: 160px !important;
-                    max-width: 160px !important;
-                    max-height: 160px !important;
+                    width: 100% !important;
+                    height: auto !important;
+                    aspect-ratio: 1;
+                    max-width: 100% !important;
+                    max-height: 100% !important;
                     display: block !important;
                     margin: 0 auto !important;
-                    border-radius: 8px !important;
+                    border-radius: 0 !important;
                     box-sizing: border-box !important;
                 }
                 /* ป้องกัน qrcode.js แสดงผลทั้ง canvas และ img ซ้ำซ้อน 2 รูป */

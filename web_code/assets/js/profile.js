@@ -92,31 +92,15 @@
                     correctLevel: QRCode.CorrectLevel.M
                 });
 
-                // ฟังก์ชันจัดระเบียบองค์ประกอบ: ลบ img ที่ qrcode.js สร้างซ้ำออก และล็อกขนาด canvas ให้พอดี
-                const cleanupAndResize = () => {
-                    const canvases = container.querySelectorAll('canvas');
-                    const imgs = container.querySelectorAll('img');
-
-                    if (canvases.length > 0 && imgs.length > 0) {
-                        // qrcode.js สร้างทั้ง canvas และ img ซ้ำกัน ให้ลบ img ออกเหลือเฉพาะ canvas ชิ้นเดียว
-                        imgs.forEach(i => i.remove());
-                    }
-
-                    const activeElem = container.querySelector('canvas') || container.querySelector('img');
-                    if (activeElem) {
-                        activeElem.style.width = QR_SIZE + 'px';
-                        activeElem.style.height = QR_SIZE + 'px';
-                        activeElem.style.maxWidth = QR_SIZE + 'px';
-                        activeElem.style.maxHeight = QR_SIZE + 'px';
-                        activeElem.style.display = 'block';
-                        activeElem.style.margin = '0 auto';
-                        activeElem.style.borderRadius = '8px';
-                    }
-                };
-
-                cleanupAndResize();
-                setTimeout(cleanupAndResize, 20);
-                setTimeout(cleanupAndResize, 80);
+                // Use an independent image; QRCode.js later hides its own canvas.
+                const canvas = container.querySelector('canvas');
+                if (!canvas) throw new Error('QR canvas was not created');
+                const qrImage = document.createElement('img');
+                qrImage.alt = 'Check-in QR Code';
+                qrImage.width = QR_SIZE;
+                qrImage.height = QR_SIZE;
+                qrImage.src = canvas.toDataURL('image/png');
+                container.replaceChildren(qrImage);
                 return;
             } catch (err) {
                 console.warn('QRCode.js error, falling back to online image API:', err);
@@ -135,7 +119,7 @@
         img.style.maxHeight = QR_SIZE + 'px';
         img.style.display = 'block';
         img.style.margin = '0 auto';
-        img.style.borderRadius = '8px';
+        img.style.borderRadius = '0';
 
         const providers = [
             `https://api.qrserver.com/v1/create-qr-code/?size=${QR_SIZE}x${QR_SIZE}&margin=2&data=${encodeURIComponent(data)}`,
