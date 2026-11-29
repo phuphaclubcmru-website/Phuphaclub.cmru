@@ -153,7 +153,7 @@ $upcomingActivitiesResult = $conn->query(
     "SELECT a.*, (SELECT COUNT(*) FROM user_activities WHERE activity_id = a.activity_id) as current_participants
      FROM activities a
      WHERE IFNULL(a.end_date, a.start_date) >= NOW() AND a.approval_status = 'approved'
-     ORDER BY a.start_date ASC"
+     ORDER BY a.start_date DESC, a.activity_id DESC"
 );
 
 $pastActivitiesResult = $conn->query(

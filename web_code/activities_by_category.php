@@ -23,7 +23,7 @@ $stmt = $conn->prepare("
     SELECT a.*, (SELECT COUNT(*) FROM user_activities WHERE activity_id = a.activity_id) as current_participants
     FROM activities a
     WHERE a.approval_status = 'approved' AND a.category = ?
-    ORDER BY a.start_date ASC
+    ORDER BY a.start_date DESC, a.activity_id DESC
 ");
 $stmt->bind_param("s", $cat);
 $stmt->execute();
