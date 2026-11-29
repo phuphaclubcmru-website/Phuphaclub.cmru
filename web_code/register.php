@@ -57,8 +57,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'secretary_saluang', 'secretary_wiangbua', 
         'nurse', 'venue_coordinator', 'pr'
     ];
-    if (!empty($_POST['committee_position']) && in_array($_POST['committee_position'], $allowedPositions, true)) {
-        $committeePosition = trim($_POST['committee_position']);
+    $requestedPosition = trim($_POST['committee_position'] ?? '');
+    $requestsCommittee = $userType === 'student' && ($_POST['user_level'] ?? '') === 'committee';
+    if ($requestsCommittee) {
+        if (in_array($requestedPosition, $allowedPositions, true)) {
+            $committeePosition = $requestedPosition;
+        } else {
+            $errorMessage = 'กรุณาเลือกตำแหน่งคณะกรรมการ';
+        }
     }
 
 // รับข้อมูลเพิ่มเติมตามประเภทผู้ใช้
@@ -111,7 +117,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($inputPassword !== $inputConfirmPassword) {
         $errorMessage = "รหัสผ่านและการยืนยันรหัสผ่านไม่ตรงกัน";
 
-    } else {
+    }
+
+    if ($errorMessage === '') {
 
 // กำหนด Username ที่จะใช้จริง
         // สำหรับนักศึกษา: ระบบจะใช้รหัสนักศึกษาเป็น Username โดยอัตโนมัติ
@@ -395,7 +403,7 @@ include 'includes/header.php';
 </div>
 
 <!-- เรียกใช้ไฟล์ JavaScript สำหรับ logic ฟอร์มสมัครสมาชิก -->
-<script src="assets/js/auth.js"></script>
+<script src="assets/js/auth.js?v=<?= filemtime(__DIR__ . '/assets/js/auth.js') ?>"></script>
 
 <script>
 // โค้ด JavaScript จัดการ Dropdown เลือกคณะและโหลดสาขาวิชา (AJAX Fetch)

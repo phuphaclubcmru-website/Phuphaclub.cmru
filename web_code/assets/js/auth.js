@@ -116,14 +116,19 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!selectedLevel || !committeePositionField) return;
 
         // ตรวจสอบว่าเป็นระดับคณะกรรมการ (committee) หรือไม่
-        if (selectedLevel.value === 'committee') {
+        const selectedType = document.querySelector('input[name="user_type"]:checked');
+        if (selectedType && selectedType.value === 'student' && selectedLevel.value === 'committee') {
             // แสดงส่วนสำหรับเลือกตำแหน่งกรรมการ
             committeePositionField.classList.remove('d-none');
-            if (committeeSelect) committeeSelect.required = true;
+            if (committeeSelect) {
+                committeeSelect.disabled = false;
+                committeeSelect.required = true;
+            }
         } else {
             // ซ่อนส่วนสำหรับเลือกตำแหน่งกรรมการ
             committeePositionField.classList.add('d-none');
             if (committeeSelect) {
+                committeeSelect.disabled = true;
                 committeeSelect.required = false;
                 committeeSelect.value = '';
             }

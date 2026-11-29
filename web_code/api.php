@@ -706,9 +706,17 @@ if ($action === 'register') {
         'secretary_saluang', 'secretary_wiangbua', 
         'nurse', 'venue_coordinator', 'pr'
     ];
-    $committeePosition = (!empty($_POST['committee_position']) && in_array($_POST['committee_position'], $allowedPositions, true)) 
-        ? $_POST['committee_position'] 
-        : null;
+    $requestedPosition = trim($_POST['committee_position'] ?? '');
+    // Older mobile builds send the position without user_level.
+    $requestsCommittee = $userType === 'student' &&
+        (($_POST['user_level'] ?? '') === 'committee' || $requestedPosition !== '');
+    $committeePosition = null;
+    if ($requestsCommittee) {
+        if (!in_array($requestedPosition, $allowedPositions, true)) {
+            sendResponse('error', 'กรุณาเลือกตำแหน่งคณะกรรมการ');
+        }
+        $committeePosition = $requestedPosition;
+    }
 
     $facultyId = !empty($_POST['faculty_id']) ? (int)$_POST['faculty_id'] : null;
     $majorId = !empty($_POST['major_id']) ? (int)$_POST['major_id'] : null;

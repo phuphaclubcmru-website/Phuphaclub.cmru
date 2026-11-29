@@ -192,6 +192,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       academicYear: _userType == 'student' ? _selectedAcademicYear : null,
       // บังคับให้ผู้สมัครใหม่เริ่มต้นด้วยสิทธิ์ 'member' เสมอ เพื่อความปลอดภัย
       role: 'member',
+      userLevel: _userType == 'student' ? _userLevel : 'member',
       committeePosition: (_userType == 'student' && _userLevel == 'committee')
           ? _selectedCommitteePosition
           : null,
