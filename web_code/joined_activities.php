@@ -299,63 +299,32 @@ include 'includes/header.php';
 
                             <?php
                             // ดึงรายการยานพาหนะของกิจกรรมนี้ (ที่คณะกรรมการได้กรอกไว้)
-                            $hasAvailableVehicles = false;
                             $vehicleList = [];
-                            try {
-                                $actId = (int)$activityItem['activity_id'];
-                                $vQuery = $conn->query("
-                                    SELECT v.*, 
-                                    (SELECT COUNT(*) FROM user_activities ua WHERE ua.vehicle_id = COALESCE(v.vehicle_id, v.id, 0)) as booked
-                                    FROM vehicles v 
-                                    WHERE v.activity_id = {$actId}
-                                    ORDER BY 1 ASC
-                                ");
-                                if ($vQuery) {
-                                    while ($vRow = $vQuery->fetch_assoc()) {
-                                        if (!isset($vRow['vehicle_id']) && isset($vRow['id'])) {
-                                            $vRow['vehicle_id'] = $vRow['id'];
-                                        }
-                                        $vehicleList[] = $vRow;
-                                    }
-                                    $vQuery->free();
-                                }
-                            } catch (\Throwable $e) {
-                                try {
-                                    $vQuery = $conn->query("SELECT * FROM vehicles WHERE activity_id = " . (int)$activityItem['activity_id'] . " ORDER BY 1 ASC");
-                                    if ($vQuery) {
-                                        while ($vRow = $vQuery->fetch_assoc()) {
-                                            if (!isset($vRow['vehicle_id']) && isset($vRow['id'])) {
-                                                $vRow['vehicle_id'] = $vRow['id'];
-                                            }
-                                            $vRow['booked'] = 0;
-                                            $vehicleList[] = $vRow;
-                                        }
-                                        $vQuery->free();
-                                    }
-                                } catch (\Throwable $e2) {
-                                    $vehicleList = [];
-                                }
+                            $actId = (int)$activityItem['activity_id'];
+                            $vehiclesStatement = $conn->prepare(
+                                "SELECT v.*,
+                                    (SELECT COUNT(*) FROM user_activities ua
+                                     WHERE ua.vehicle_id = v.vehicle_id
+                                       AND ua.activity_id = v.activity_id) AS booked
+                                 FROM vehicles v
+                                 WHERE v.activity_id = ?
+                                 ORDER BY v.vehicle_id ASC"
+                            );
+                            $vehiclesStatement->bind_param("i", $actId);
+                            $vehiclesStatement->execute();
+                            $vehiclesResult = $vehiclesStatement->get_result();
+                            while ($vehicleRow = $vehiclesResult->fetch_assoc()) {
+                                $vehicleList[] = $vehicleRow;
                             }
+                            $vehiclesStatement->close();
                             $hasAvailableVehicles = !empty($vehicleList);
 
-                            // ข้อมูลรถที่เลือกปัจจุบัน
+                            // Reuse the same counts for the selected vehicle and the list.
                             $selectedVehicleData = null;
-                            if (!empty($activityItem['vehicle_id'])) {
-                                try {
-                                    $sVehId = (int)$activityItem['vehicle_id'];
-                                    $sRes = $conn->query("
-                                        SELECT v.*, 
-                                        (SELECT COUNT(*) FROM user_activities ua WHERE ua.vehicle_id = {$sVehId}) as booked
-                                        FROM vehicles v 
-                                        WHERE v.vehicle_id = {$sVehId} OR v.id = {$sVehId}
-                                        LIMIT 1
-                                    ");
-                                    if ($sRes && $sRes->num_rows > 0) {
-                                        $selectedVehicleData = $sRes->fetch_assoc();
-                                        $sRes->free();
-                                    }
-                                } catch (\Throwable $e) {
-                                    $selectedVehicleData = null;
+                            foreach ($vehicleList as $vehicleRow) {
+                                if ((int)$activityItem['vehicle_id'] === (int)$vehicleRow['vehicle_id']) {
+                                    $selectedVehicleData = $vehicleRow;
+                                    break;
                                 }
                             }
                             ?>
