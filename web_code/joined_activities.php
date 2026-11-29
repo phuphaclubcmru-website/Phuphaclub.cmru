@@ -29,7 +29,8 @@ $userStatement->close();
 
 
 // ส่วนที่ 3 ยกเลิกการลงทะเบียน (POST)
-if ($_SERVER['REQUEST_METHOD'] === 'POST'
+if (
+    $_SERVER['REQUEST_METHOD'] === 'POST'
     && isset($_POST['action'])
     && $_POST['action'] === 'cancel_registration'
 ) {
@@ -57,7 +58,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'
 
 
 // ส่วนที่ 4 เลือกเดินทางเอง (POST)
-if ($_SERVER['REQUEST_METHOD'] === 'POST'
+if (
+    $_SERVER['REQUEST_METHOD'] === 'POST'
     && isset($_POST['action'])
     && $_POST['action'] === 'select_travel_self'
 ) {
@@ -85,7 +87,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'
 
 
 // ส่วนที่ 5 เลือกยานพาหนะ (POST)
-if ($_SERVER['REQUEST_METHOD'] === 'POST'
+if (
+    $_SERVER['REQUEST_METHOD'] === 'POST'
     && isset($_POST['action'])
     && $_POST['action'] === 'select_vehicle'
 ) {
@@ -120,7 +123,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'
             'title' => 'เลือกรถสำเร็จ!',
             'text'  => 'บันทึกการเลือกรถเรียบร้อยแล้ว',
         ];
-
     } else {
         // ที่นั่งเต็ม
         $_SESSION['alert'] = [
@@ -170,10 +172,10 @@ include 'includes/header.php';
 <!-- Flash Alert -->
 <?php if (isset($_SESSION['alert'])): ?>
     <div id="flash-message"
-         data-type="<?= $_SESSION['alert']['type'] ?>"
-         data-title="<?= $_SESSION['alert']['title'] ?>"
-         data-text="<?= $_SESSION['alert']['text'] ?>"
-         class="d-none">
+        data-type="<?= $_SESSION['alert']['type'] ?>"
+        data-title="<?= $_SESSION['alert']['title'] ?>"
+        data-text="<?= $_SESSION['alert']['text'] ?>"
+        class="d-none">
     </div>
     <?php unset($_SESSION['alert']); ?>
 <?php endif; ?>
@@ -219,9 +221,9 @@ include 'includes/header.php';
 
                     <!-- ปุ่ม 3 ปุ่ม ชิดซ้าย เรียงจากซ้ายไปขวา ไม่มีเอฟเฟกต์ hover แสงเงา -->
                     <div class="d-flex flex-wrap align-center gap-2 mb-3">
-                        <a href="activity_details.php?id=<?= $activityItem['activity_id'] ?>" 
-                           class="btn btn-surface border-light text-sm" 
-                           style="color: #000; box-shadow: none !important; transform: none !important;">
+                        <a href="activity_details.php?id=<?= $activityItem['activity_id'] ?>"
+                            class="btn btn-surface border-light text-sm"
+                            style="color: #000; box-shadow: none !important; transform: none !important;">
                             รายละเอียด
                         </a>
 
@@ -231,9 +233,9 @@ include 'includes/header.php';
                                     ✓ ทำแบบประเมินแล้ว (+<?= $activityItem['points'] ?> แต้ม)
                                 </span>
                             <?php elseif ($isActivityPast): ?>
-                                <a href="evaluate.php?id=<?= $activityItem['activity_id'] ?>" 
-                                   class="btn btn-warning text-sm" 
-                                   style="box-shadow: none !important; transform: none !important;">
+                                <a href="evaluate.php?id=<?= $activityItem['activity_id'] ?>"
+                                    class="btn btn-warning text-sm"
+                                    style="box-shadow: none !important; transform: none !important;">
                                     ทำแบบประเมินเพื่อรับคะแนน
                                 </a>
                             <?php else: ?>
@@ -243,21 +245,21 @@ include 'includes/header.php';
                             <?php endif; ?>
 
                         <?php elseif ($activityItem['status'] == 'registered' && !$isActivityPast): ?>
-                            <button type="button" 
-                                    class="btn btn-primary text-sm btn-show-qr" 
-                                    data-code="checkin-<?= $currentUserId ?>-<?= $activityItem['activity_id'] ?>-<?= generateQrToken($currentUserId, $activityItem['activity_id']) ?>"
-                                    data-title="<?= htmlspecialchars($activityItem['title']) ?>"
-                                    data-username="<?= htmlspecialchars($_SESSION['name'] ?? 'สมาชิก') ?>"
-                                    style="box-shadow: none !important; transform: none !important;">
+                            <button type="button"
+                                class="btn btn-primary text-sm btn-show-qr"
+                                data-code="checkin-<?= $currentUserId ?>-<?= $activityItem['activity_id'] ?>-<?= generateQrToken($currentUserId, $activityItem['activity_id']) ?>"
+                                data-title="<?= htmlspecialchars($activityItem['title']) ?>"
+                                data-username="<?= htmlspecialchars($_SESSION['name'] ?? 'สมาชิก') ?>"
+                                style="box-shadow: none !important; transform: none !important;">
                                 คิวอาร์โค้ดเช็คอิน
                             </button>
                             <form method="POST" action="joined_activities.php" onsubmit="return confirm('ยืนยันการยกเลิกลงทะเบียนกิจกรรม?');" class="m-0 p-0 d-inline">
                                 <?php csrfField(); ?>
                                 <input type="hidden" name="action" value="cancel_registration">
                                 <input type="hidden" name="activity_id" value="<?= $activityItem['activity_id'] ?>">
-                                <button type="submit" 
-                                        class="btn btn-danger text-sm"
-                                        style="box-shadow: none !important; transform: none !important;">
+                                <button type="submit"
+                                    class="btn btn-danger text-sm"
+                                    style="box-shadow: none !important; transform: none !important;">
                                     ยกเลิกลงทะเบียน
                                 </button>
                             </form>
@@ -361,12 +363,12 @@ include 'includes/header.php';
                             <?php if ($selectedVehicleData): ?>
                                 <!-- กรณีเลือกรถของคณะกรรมการไว้แล้ว -->
                                 <div class="p-3 rounded mb-2"
-                                     style="background: #fff; border: 1px solid var(--border-color); box-shadow: none;">
+                                    style="background: #fff; border: 1px solid var(--border-color); box-shadow: none;">
                                     <div class="text-sm font-weight-bold mb-1" style="color: #000;">
                                         รถที่เลือก: <?= htmlspecialchars($selectedVehicleData['vehicle_type']) ?>
                                     </div>
                                     <div class="text-xs" style="color: #000;">
-                                        <strong>คนขับ:</strong> <?= htmlspecialchars($selectedVehicleData['driver_name']) ?> <?= !empty($selectedVehicleData['driver_phone']) ? '('.htmlspecialchars($selectedVehicleData['driver_phone']).')' : '' ?> |
+                                        <strong>คนขับ:</strong> <?= htmlspecialchars($selectedVehicleData['driver_name']) ?> <?= !empty($selectedVehicleData['driver_phone']) ? '(' . htmlspecialchars($selectedVehicleData['driver_phone']) . ')' : '' ?> |
                                         <strong>ทะเบียน:</strong> <?= htmlspecialchars($selectedVehicleData['license_plate'] ?? '-') ?> |
                                         <strong>จำนวน:</strong>
                                         <span class="font-weight-bold">
@@ -387,9 +389,9 @@ include 'includes/header.php';
 
                                     <?php if ($hasAvailableVehicles): ?>
                                         <button type="button"
-                                                class="btn btn-surface border-light text-sm btn-toggle-vehicles"
-                                                data-target="vehicles-<?= $activityItem['activity_id'] ?>"
-                                                style="color: #000; box-shadow: none !important; transform: none !important;">
+                                            class="btn btn-surface border-light text-sm btn-toggle-vehicles"
+                                            data-target="vehicles-<?= $activityItem['activity_id'] ?>"
+                                            style="color: #000; box-shadow: none !important; transform: none !important;">
                                             รถที่จัดให้
                                         </button>
                                     <?php endif; ?>
@@ -404,9 +406,9 @@ include 'includes/header.php';
 
                                     <?php if ($hasAvailableVehicles): ?>
                                         <button type="button"
-                                                class="btn btn-surface border-light text-sm btn-toggle-vehicles"
-                                                data-target="vehicles-<?= $activityItem['activity_id'] ?>"
-                                                style="color: #000; box-shadow: none !important; transform: none !important;">
+                                            class="btn btn-surface border-light text-sm btn-toggle-vehicles"
+                                            data-target="vehicles-<?= $activityItem['activity_id'] ?>"
+                                            style="color: #000; box-shadow: none !important; transform: none !important;">
                                             รถที่จัดให้
                                         </button>
                                     <?php endif; ?>
@@ -426,9 +428,9 @@ include 'includes/header.php';
 
                                     <?php if ($hasAvailableVehicles): ?>
                                         <button type="button"
-                                                class="btn btn-surface border-light text-sm btn-toggle-vehicles"
-                                                data-target="vehicles-<?= $activityItem['activity_id'] ?>"
-                                                style="color: #000; box-shadow: none !important; transform: none !important;">
+                                            class="btn btn-surface border-light text-sm btn-toggle-vehicles"
+                                            data-target="vehicles-<?= $activityItem['activity_id'] ?>"
+                                            style="color: #000; box-shadow: none !important; transform: none !important;">
                                             รถที่จัดให้
                                         </button>
                                     <?php endif; ?>
@@ -456,14 +458,14 @@ include 'includes/header.php';
                                         ?>
 
                                             <div class="d-flex align-center justify-between p-3 rounded"
-                                                 style="background: #fff; border: 1px solid var(--border-color); box-shadow: none;">
+                                                style="background: #fff; border: 1px solid var(--border-color); box-shadow: none;">
 
                                                 <div class="flex-grow-1">
                                                     <div class="text-sm font-weight-bold" style="color: #000;">
                                                         <?= htmlspecialchars($vehicleItem['vehicle_type']) ?>
                                                     </div>
                                                     <div class="text-xs" style="color: #000;">
-                                                        คนขับ: <?= htmlspecialchars($vehicleItem['driver_name']) ?> <?= !empty($vehicleItem['driver_phone']) ? '('.htmlspecialchars($vehicleItem['driver_phone']).')' : '' ?> |
+                                                        คนขับ: <?= htmlspecialchars($vehicleItem['driver_name']) ?> <?= !empty($vehicleItem['driver_phone']) ? '(' . htmlspecialchars($vehicleItem['driver_phone']) . ')' : '' ?> |
                                                         ทะเบียน: <?= htmlspecialchars($vehicleItem['license_plate'] ?? '-') ?>
                                                     </div>
                                                     <div class="text-xs mt-1" style="color: #000;">
@@ -489,9 +491,9 @@ include 'includes/header.php';
                                                             <input type="hidden" name="activity_id" value="<?= $activityItem['activity_id'] ?>">
                                                             <input type="hidden" name="vehicle_id" value="<?= $vehicleItem['vehicle_id'] ?>">
                                                             <button type="submit"
-                                                                    class="btn btn-primary text-xs"
-                                                                    onclick="return confirm('ยืนยันการเลือกรถคันนี้?');"
-                                                                    style="box-shadow: none !important; transform: none !important;">
+                                                                class="btn btn-primary text-xs"
+                                                                onclick="return confirm('ยืนยันการเลือกรถคันนี้?');"
+                                                                style="box-shadow: none !important; transform: none !important;">
                                                                 เลือกรถคันนี้
                                                             </button>
                                                         </form>
@@ -511,7 +513,7 @@ include 'includes/header.php';
                     <?php else: ?>
 
                         <div class="text-xs text-muted border-top pt-2">
-                            <strong>รูปแบบการเดินทาง</strong> 
+                            <strong>รูปแบบการเดินทาง</strong>
                             <?php
                             if (!empty($activityItem['travel_method'])) {
                                 echo htmlspecialchars($activityItem['travel_method']);
@@ -547,7 +549,7 @@ include 'includes/header.php';
             </div>
             <button type="button" id="closeQrModalBtn" style="background:transparent; border:none; color:#fff; font-size:1.5rem; cursor:pointer; line-height:1;">&times;</button>
         </div>
-        
+
         <div style="padding:20px; text-align:center;">
             <div id="modalActivityTitle" style="font-weight:700; font-size:1.05rem; color:#0f172a; margin-bottom:4px; line-height:1.4;">ชื่อกิจกรรม</div>
             <div id="modalUserName" style="font-size:0.875rem; color:#64748b; margin-bottom:14px;">ผู้เข้าร่วม: -</div>
@@ -569,6 +571,7 @@ include 'includes/header.php';
                     box-sizing: border-box;
                     overflow: hidden;
                 }
+
                 #modalQrCanvasContainer {
                     width: 100% !important;
                     height: auto !important;
@@ -579,6 +582,7 @@ include 'includes/header.php';
                     position: relative !important;
                     overflow: hidden !important;
                 }
+
                 #modalQrCanvasContainer canvas,
                 #modalQrCanvasContainer img {
                     width: 100% !important;
@@ -591,11 +595,13 @@ include 'includes/header.php';
                     border-radius: 0 !important;
                     box-sizing: border-box !important;
                 }
+
                 /* ป้องกัน qrcode.js แสดงผลทั้ง canvas และ img ซ้ำซ้อน 2 รูป */
-                #modalQrCanvasContainer canvas + img {
+                #modalQrCanvasContainer canvas+img {
                     display: none !important;
                 }
-                #modalQrCanvasContainer img + canvas {
+
+                #modalQrCanvasContainer img+canvas {
                     display: none !important;
                 }
             </style>
@@ -628,19 +634,22 @@ include 'includes/header.php';
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="assets/js/profile.js?v=<?= time() ?>"></script>
 <script>
-// Toggle รายการรถ
-document.querySelectorAll('.btn-toggle-vehicles').forEach(function(toggleButton) {
-    toggleButton.addEventListener('click', function() {
-        var targetElementId = this.dataset.target;
-        var targetElement   = document.getElementById(targetElementId);
-        if (targetElement) {
-            targetElement.classList.toggle('d-none');
-            if (!targetElement.classList.contains('d-none')) {
-                targetElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    // Toggle รายการรถ
+    document.querySelectorAll('.btn-toggle-vehicles').forEach(function(toggleButton) {
+        toggleButton.addEventListener('click', function() {
+            var targetElementId = this.dataset.target;
+            var targetElement = document.getElementById(targetElementId);
+            if (targetElement) {
+                targetElement.classList.toggle('d-none');
+                if (!targetElement.classList.contains('d-none')) {
+                    targetElement.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'nearest'
+                    });
+                }
             }
-        }
+        });
     });
-});
 </script>
 
 <?php include 'includes/footer.php'; ?>

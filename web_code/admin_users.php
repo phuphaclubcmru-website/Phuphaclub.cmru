@@ -277,7 +277,7 @@ include 'includes/header.php';
     <!-- ส่วนค้นหาและกรองข้อมูล (เหมือนเมนูดูสมาชิกของคณะกรรมการ) -->
     <div class="card mb-4" style="box-shadow: none; border: 1px solid var(--border-color);">
         <form method="GET" action="admin_users.php" class="d-flex align-end gap-3 flex-wrap">
-            
+
             <div class="flex-grow-1">
                 <label class="form-label" style="color: #000; font-weight: 500;">ค้นหาสมาชิก</label>
                 <input type="text" 
@@ -287,7 +287,7 @@ include 'includes/header.php';
                        class="form-control"
                        style="box-shadow: none;">
             </div>
-            
+
             <div style="min-width: 170px;">
                 <label class="form-label" style="color: #000; font-weight: 500;">บทบาท</label>
                 <select name="role" class="form-control" style="box-shadow: none;">
@@ -298,17 +298,17 @@ include 'includes/header.php';
                     <option value="admin" <?= $filterRole === 'admin' ? 'selected' : '' ?>>ผู้ดูแลระบบ</option>
                 </select>
             </div>
-            
+
             <button type="submit" class="btn btn-primary" style="box-shadow: none !important; transition: none !important;">
                 ค้นหา
             </button>
-            
+
             <?php if ($searchKeyword !== '' || $filterRole !== ''): ?>
                 <a href="admin_users.php" class="btn btn-surface" style="box-shadow: none !important; transition: none !important; border: 1px solid var(--border-color); color: #000;">
                     ล้าง
                 </a>
             <?php endif; ?>
-            
+
         </form>
     </div>
 
@@ -379,7 +379,7 @@ include 'includes/header.php';
 
                             <!-- Dropdown เปลี่ยน Role (อยู่ใน Form เดียวกับปุ่ม Save) -->
                             <td class="p-2 text-center">
-                                <form action="admin_users.php" method="POST" class="form-update-member" style="min-width: 100px;">
+                                <form action="admin_users.php" method="POST" id="update-member-<?= (int)$userRow['user_id'] ?>" class="form-update-member" style="min-width: 100px;">
                                     <?php csrfField(); ?>
                                     <input type="hidden" name="action" value="update_member">
                                     <input type="hidden" name="user_id" value="<?= $userRow['user_id'] ?>">
@@ -397,6 +397,7 @@ include 'includes/header.php';
                                             <option value="<?= $roleKey ?>" <?= $isSelected ?>><?= $roleLabel ?></option>
                                         <?php endforeach; ?>
                                     </select>
+                                </form>
                             </td>
 
                             <!-- Dropdown ตำแหน่งและชั้นปี -->
@@ -404,7 +405,7 @@ include 'includes/header.php';
                                     <div class="d-flex flex-column gap-1" style="min-width: 130px;">
 
                                         <!-- Dropdown ตำแหน่งคณะกรรมการ -->
-                                        <select name="committee_position" class="form-control text-xs p-1" style="height: auto;" <?= $disabledAttr ?>>
+                                        <select form="update-member-<?= (int)$userRow['user_id'] ?>" name="committee_position" class="form-control text-xs p-1" style="height: auto;" <?= $disabledAttr ?>>
                                             <option value="">ไม่มีตำแหน่ง</option>
                                             <?php foreach ($positionLabelsThai as $posKey => $posLabel): ?>
                                                 <?php
@@ -417,7 +418,7 @@ include 'includes/header.php';
 
                                         <!-- Dropdown ชั้นปี (เฉพาะนักศึกษา) -->
                                         <?php if ($userRow['user_type'] === 'student'): ?>
-                                            <select name="academic_year" class="form-control text-xs p-1" style="height: auto;" title="ชั้นปี" <?= $disabledAttr ?>>
+                                            <select form="update-member-<?= (int)$userRow['user_id'] ?>" name="academic_year" class="form-control text-xs p-1" style="height: auto;" title="ชั้นปี" <?= $disabledAttr ?>>
                                                 <option value="0">ชั้นปี</option>
                                                 <?php for ($yearNum = 1; $yearNum <= 4; $yearNum++): ?>
                                                     <?php
@@ -428,7 +429,7 @@ include 'includes/header.php';
                                                 <?php endfor; ?>
                                             </select>
                                         <?php else: ?>
-                                            <input type="hidden" name="academic_year" value="0">
+                                            <input form="update-member-<?= (int)$userRow['user_id'] ?>" type="hidden" name="academic_year" value="0">
                                         <?php endif; ?>
 
                                     </div>
@@ -440,13 +441,13 @@ include 'includes/header.php';
 
                                     <?php if ($userRow['user_id'] !== $adminUserId): ?>
                                         <!-- ปุ่มบันทึก -->
-                                        <button type="submit"
+                                        <button type="submit" form="update-member-<?= (int)$userRow['user_id'] ?>"
                                                 class="btn-icon text-white"
                                                 style="background: #43A047; border-radius: 6px; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;"
                                                 title="บันทึก">
                                             <i class="fa-solid fa-floppy-disk"></i>
                                         </button>
-                                    </form>
+
 
                                         <!-- ปุ่มลบ (ใช้ฟอร์ม POST ป้องกัน CSRF) -->
                                         <form method="POST" action="admin_users.php" class="m-0 p-0 d-inline" onsubmit="return confirm('ลบผู้ใช้งาน? ยืนยันการลบข้อมูลหรือไม่?');">
@@ -464,7 +465,7 @@ include 'includes/header.php';
                                         </form>
 
                                     <?php else: ?>
-                                    </form>
+
                                         <!-- Admin ไม่สามารถแก้ไขตัวเองได้ -->
                                         <span class="text-muted text-xs">-</span>
                                     <?php endif; ?>
