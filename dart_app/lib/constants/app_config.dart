@@ -1,39 +1,40 @@
-import 'dart:convert';
-import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 // app_config.dart
 // กำหนดค่าคอนฟิกพื้นฐานสำหรับการเชื่อมต่อ API และไฟล์ของระบบชมรมเพื่อนภูผา
-// รองรับระบบ Auto-Sync ดึง URL ล่าสุดจาก GitHub เพื่อให้ใช้งานได้ตลอดไปโดยไม่ต้อง Build แอพใหม่
+// ใช้โฮสต์ HTTPS ถาวรโดยตรง ไม่ดึง URL จาก Tunnel ชั่วคราว
 class AppConfig {
   // ชื่อของแอพพลิเคชัน
   static const String appName = 'ชมรมเพื่อนภูผา';
   static const String universityName = 'มหาวิทยาลัยราชภัฏเชียงใหม่';
 
-  // ค่า URL เริ่มต้นสำรอง
-  static const String _defaultUrl = String.fromEnvironment(
-    'API_BASE_URL',
-    defaultValue:
-        'https://caribbean-later-senior-vary.trycloudflare.com/phupha-club/web_code',
-  );
+  // URL หลักของเว็บไซต์และ API บน InfinityFree
+  static const String _defaultUrl = 'https://phuphaclub.ct.ws';
 
   // ตัวแปรเก็บ URL ปัจจุบันที่ใช้งานจริงในหน่วยความจำ
   static String _runtimeUrl = _defaultUrl;
 
-  // คีย์สำหรับบันทึกลงแคชของเครื่อง
+  // คีย์สำหรับลบ URL เก่าที่เคยบันทึกไว้ในเครื่อง
   static const String _prefKey = 'phupha_cached_server_url';
-
-  // GitHub API endpoint สำหรับอ่านลิงก์ล่าสุดแบบ Real-time (0 cache delay)
-  static const String _syncEndpoint =
-      'https://api.github.com/repos/phuphaclubcmru-website/Phuphaclub.cmru/contents/current_tunnel.txt';
 
   static String get baseUrl => _runtimeUrl.trim().replaceFirst(RegExp(r'/+$'), '');
 
+  // รับเฉพาะ URL ของโฮสต์ถาวร เพื่อป้องกัน Tunnel เก่าหรือ URL ที่ไม่ปลอดภัย
+  static bool _isTrustedServerUrl(String value) {
+    final candidate = Uri.tryParse(value.trim());
+    final trusted = Uri.tryParse(_defaultUrl.trim());
+    return candidate != null &&
+        trusted != null &&
+        candidate.scheme == 'https' &&
+        candidate.hasAuthority &&
+        candidate.userInfo.isEmpty &&
+        candidate.host.toLowerCase() == trusted.host.toLowerCase() &&
+        candidate.query.isEmpty &&
+        candidate.fragment.isEmpty;
+  }
+
   static bool get isConfigured {
-    final uri = Uri.tryParse(baseUrl);
-    return uri != null &&
-        uri.hasAuthority &&
-        (uri.scheme == 'https' || uri.scheme == 'http');
+    return _isTrustedServerUrl(baseUrl);
   }
 
   // URL สำหรับเรียกใช้งานไฟล์ API หลัก
@@ -42,45 +43,18 @@ class AppConfig {
   // URL สำหรับแสดงผลรูปภาพที่อัปโหลดไว้บนเซิร์ฟเวอร์
   static String get uploadsUrl => '$baseUrl/uploads';
 
-  // ฟังก์ชันเริ่มต้น: โหลดแคชเดิมและดึงลิงก์ล่าสุดจากคลาวด์อัตโนมัติ
+  // ตั้งค่าจากโฮสต์ถาวรและลบ URL Tunnel เก่าที่เคยบันทึกไว้ในเครื่อง
   static Future<void> init() async {
+    _runtimeUrl = _defaultUrl;
     try {
       final prefs = await SharedPreferences.getInstance();
-      final cached = prefs.getString(_prefKey);
-      if (cached != null && cached.trim().isNotEmpty) {
-        _runtimeUrl = cached.trim();
-      }
+      await prefs.remove(_prefKey);
     } catch (_) {}
-
-    // ซิงค์ลิงก์ล่าสุดในพื้นหลัง
-    await syncLatestUrl();
   }
 
-  // ดึงลิงก์ล่าสุดจาก GitHub API ทันที
+  // คงเมธอดเดิมไว้ให้โค้ดที่เรียกใช้เดิมไม่พัง แต่ใช้ URL ถาวรเท่านั้น
   static Future<String> syncLatestUrl() async {
-    try {
-      final response = await http.get(
-        Uri.parse(_syncEndpoint),
-        headers: {
-          'Accept': 'application/vnd.github.v3+json',
-          'User-Agent': 'PhuphaClub-App',
-        },
-      ).timeout(const Duration(seconds: 4));
-
-      if (response.statusCode == 200) {
-        final Map<String, dynamic> data = jsonDecode(response.body);
-        final String rawContent = (data['content'] ?? '').replaceAll('\n', '').replaceAll('\r', '').trim();
-        if (rawContent.isNotEmpty) {
-          final decoded = utf8.decode(base64.decode(rawContent)).trim();
-          if (decoded.startsWith('http://') || decoded.startsWith('https://')) {
-            _runtimeUrl = decoded;
-            final prefs = await SharedPreferences.getInstance();
-            await prefs.setString(_prefKey, decoded);
-            return decoded;
-          }
-        }
-      }
-    } catch (_) {}
+    _runtimeUrl = _defaultUrl;
     return baseUrl;
   }
 
