@@ -1,0 +1,50 @@
+name: Build and publish Android APK
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/android-release.yml'
+      - 'dart_app/**'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.35.7'
+          cache: true
+          cache-key: flutter
+
+      - name: Install dependencies
+        working-directory: dart_app
+        run: flutter pub get
+
+      - name: Build release APK
+        working-directory: dart_app
+        run: flutter build apk --release
+
+      - name: Prepare APK asset
+        run: cp dart_app/build/app/outputs/flutter-apk/app-release.apk phupha-club.apk
+
+      - name: Publish Android release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.1
+          name: Phupha Club Android v1.0.1
+          target_commitish: ${{ github.sha }}
+          body: |
+            แอป Phupha Club สำหรับ Android รุ่น 1.0.1
+            เชื่อมต่อ API ผ่าน https://phuphaclub.ct.ws โดยตรง
+          files: phupha-club.apk
+          make_latest: true
