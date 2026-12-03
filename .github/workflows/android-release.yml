@@ -32,7 +32,7 @@ jobs:
 
       - name: Build release APK
         working-directory: dart_app
-        run: flutter build apk --release
+        run: flutter build apk --release --stacktrace
 
       - name: Prepare APK asset
         run: cp dart_app/build/app/outputs/flutter-apk/app-release.apk phupha-club.apk
