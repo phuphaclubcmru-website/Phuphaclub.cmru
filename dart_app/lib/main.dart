@@ -9,7 +9,7 @@ import 'screens/splash_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // โหลดแคชเดิมและซิงค์ลิงก์เซิร์ฟเวอร์อัตโนมัติจาก GitHub
+    // ตั้งค่า API ให้ชี้ไปยังโฮสต์ถาวรและล้าง URL Tunnel
   await AppConfig.init();
   runApp(const PhuphaClubApp());
 }
